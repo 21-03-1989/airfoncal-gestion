@@ -20,7 +20,8 @@ service cloud.firestore {
         && request.resource.data.roles[request.auth.uid] == 'admin'
         && request.auth.uid in request.resource.data.memberIds;
       allow update: if admin(e) && request.resource.data.roles[request.auth.uid] == 'admin';
-      allow delete: if false;
+      // Solo el administrador puede eliminar la empresa (el programa borra antes todo su contenido).
+      allow delete: if admin(e);
       match /config/{c} {
         allow read: if miembro(e);
         allow write: if admin(e);
