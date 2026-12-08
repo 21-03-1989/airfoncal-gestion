@@ -319,6 +319,36 @@ body.printing{background:#fff}
 
 @media(max-width:1180px){.ed{grid-template-columns:minmax(0,1fr)}.sticky{position:static}}
 @media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:sticky;height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;z-index:20}.brand{padding:0}.brand div{display:none}.grp,.side .foot{display:none}.nav{display:flex;overflow-x:auto;gap:4px;scrollbar-width:none}.nav button{width:auto;white-space:nowrap;flex:none}.nav .tag{display:none}.two{grid-template-columns:minmax(0,1fr)}.brand{flex:none}.nav{flex:1;min-width:0}.cbar{display:flex!important}}
+
+#tabbar,.mhead{display:none}
+@media(max-width:860px){
+.side{display:none!important}.cbar{display:none!important}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+main{padding:0 14px 30px}
+.mhead{display:flex;align-items:center;gap:12px;background:var(--navy2);color:#fff;margin:0 -14px 16px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:30}
+.mhead div{flex:1;min-width:0}.mhead small{display:block;font-size:13px;color:#b9cde0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mhead b{display:block;font-size:21px;font-weight:800;margin-top:1px}
+.mhead button{border:1px solid #3d5f80;background:#17385a;color:#fff;border-radius:999px;padding:0 14px;min-height:40px;font:inherit;font-size:14px;font-weight:600}
+.top h1{display:none}.top{margin-top:0}.top>div>p{display:none}.top .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.top .acts .btn{justify-content:center;min-height:44px;font-size:14px;padding:0 10px;white-space:normal;line-height:1.2}.top .acts .btn.pri{grid-column:1/-1;order:-1;min-height:50px;font-size:16px}
+#tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+#tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;color:var(--muted);font:inherit;font-size:11px;font-weight:700;position:relative}
+#tabbar button svg{width:24px;height:24px}#tabbar button.on{color:var(--blue)}
+#tabbar .tb{position:absolute;top:2px;left:calc(50% + 6px);background:var(--orange);color:#fff;border-radius:999px;font-size:10px;padding:1px 6px}
+.mcards{display:flex;flex-direction:column;gap:10px;padding:12px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.mcard .r1{display:flex;gap:10px;align-items:flex-start}.mcard .r1>div:first-child{flex:1;min-width:0}
+.mcard .nm{font-size:16px;font-weight:700;overflow-wrap:break-word}.mcard .sb{font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:break-word}
+.mcard .am{font-size:17px;font-weight:800;white-space:nowrap}
+.mcard .r2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mcard .r2 .sp{flex:1}
+.mcard .stsel{border:0;border-radius:999px;padding:0 12px;min-height:40px;font:inherit;font-size:14px;font-weight:700;max-width:100%}
+.mcard .stsel.ok{background:#e3f4ea;color:#0f5a32}.mcard .stsel.bad{background:#fdeaea;color:#9b1c1c}.mcard .stsel.wait{background:#fdf0dc;color:#8a4b00}
+.mcard .btn.ic{width:44px;height:44px}
+.mas{display:flex;flex-direction:column;gap:14px}
+.mas .mlist{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mas .mlist button{display:flex;width:100%;align-items:center;gap:12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:600;min-height:54px;padding:0 16px;text-align:left}
+.mas .mlist button:last-child{border-bottom:0}.mas .mlist button span{flex:1}.mas .mlist svg{width:22px;height:22px;color:var(--blue)}
+.mas .mcg{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mas .mcg .row{display:flex;gap:10px}.mas .mcg .row .btn{flex:1;min-height:46px;justify-content:center}
+}
 .cbar{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #dde5ec;border-radius:12px;padding:8px 12px;margin-bottom:14px;font-size:14px}.cbar b{flex:1;min-width:0;overflow-wrap:anywhere}
 @media(max-width:600px){.grid,.grid3{grid-template-columns:minmax(0,1fr)}.part-row{grid-template-columns:28px minmax(0,1fr) 38px}.part-desc,.part-nums{margin-left:0}.part-desc{width:100%!important}.part-nums .in{width:84px}.colh,.lnh{display:none}.ln{grid-template-columns:minmax(0,1fr) 70px 90px 38px}.ln .amt{display:none}table{font-size:13px}th,td{padding:8px 10px}.stack thead,.stack tfoot{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 12px;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px;text-align:left}.stack td.ra::before{content:none}.banner .btn{margin-left:0}.tabs{flex-wrap:wrap}.tabacts{width:100%;margin:0;padding:0 0 10px}}
 #hello{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(1200px 700px at 50% 35%,#ffffff 0%,#eaf2f8 55%,#d7e5ef 100%);transition:opacity .5s ease,visibility .5s}
@@ -389,6 +419,7 @@ body.printing #hello{display:none}
   </aside>
   <main id="main"></main>
 </div>
+<nav id="tabbar" aria-label="Secciones"></nav>
 <div id="layer"></div>
 <div id="print"></div>
 <script src="vendor/firebase.js"></script><script>window.AFG_CLOUD={"firebase": {"apiKey": "AIzaSyCtOkjDQSHLfLOMZw0SwTx6MI7qSVWHG-g", "authDomain": "airfoncalmj-gestion.firebaseapp.com", "projectId": "airfoncalmj-gestion", "storageBucket": "airfoncalmj-gestion.firebasestorage.app", "messagingSenderId": "924973822042", "appId": "1:924973822042:web:8f23119902f08123a5e863"}};</script>
@@ -456,7 +487,8 @@ const KINDS={
 };
 const PARTIES={clientes:{col:'clients',one:'cliente',many:'Clientes'},proveedores:{col:'suppliers',one:'proveedor',many:'Proveedores'}};
 const NAV=[['',[['inicio','Inicio','home']]],['Documentos',[['presupuestos','Presupuestos','file'],['facturas','Facturas','receipt'],['notas','Notas de cobro','clip']]],['Cuentas',[['contabilidad','Contabilidad','ledger'],['ganancias','Lo que gano','coins']]],['Fichas',[['clientes','Clientes','users'],['proveedores','Proveedores','truck'],['totales','Totales del año','chart']]],['',[['configuracion','Configuración','gear']]]];
-const LABEL=Object.fromEntries(NAV.flatMap(g=>g[1]).map(x=>[x[0],x[1]]));
+const LABEL=Object.fromEntries(NAV.flatMap(g=>g[1]).map(x=>[x[0],x[1]]));LABEL.mas='Más';
+const MOB=matchMedia('(max-width:860px)');const isMob=()=>MOB.matches;
 
 /* ---------- datos ---------- */
 const RGPD='En cumplimiento del RGPD le informamos de que el responsable de los datos que Vd. nos facilita es: Identifica: {TITULAR} – DNI: {NIF}. Dir. Postal: {DIRECCION}. Tel.: {TELEFONO}. E-mail: {EMAIL}. En AIRFONCAL MJ tratamos la información que nos facilita con el fin de atender sus consultas. Los datos proporcionados se conservarán mientras no solicite el cese de la actividad. Los datos no se cederán a terceros salvo en los casos en que exista una obligación legal. Usted tiene derecho a obtener confirmación sobre si en AIRFONCAL MJ estamos tratando sus datos personales, por tanto tiene derecho a acceder a sus datos personales, rectificar los datos inexactos o solicitar su supresión cuando los datos ya no sean necesarios para los fines que fueron recogidos. Para cualquier información que necesite en relación a sus datos personales ponemos a su disposición nuestra POLÍTICA DE PRIVACIDAD Y TRATAMIENTO DE DATOS, a la que puede acceder solicitándonosla en nuestro teléfono o en nuestra dirección de correo electrónico.';
@@ -674,6 +706,7 @@ const now=new Date();
 const ui={view:'inicio',draft:null,dirty:false,q:'',filter:'',errs:{},acc:{year:String(now.getFullYear()),q:qOf(today()),tab:'income'},tot:{year:String(now.getFullYear()),side:'clients'},real:{year:String(now.getFullYear())},dk:null};
 async function guard(){return !ui.dirty||ask('Hay cambios sin guardar','Si sales ahora se perderán los cambios de este formulario.','Salir sin guardar',true)}
 async function go(view,force){
+ if(view==='mas'&&!isMob())view='inicio';
  if(view==='configuracion'&&!isAdmin()){toast('La Configuración solo la puede cambiar el administrador de esta empresa.',true);return}
  if(!force&&!(await guard())){setHash();return}
  if(ui.view!==view&&!ui.keepRep)ui.importRep=null;ui.keepRep=false;
@@ -684,7 +717,18 @@ function setHash(){const h='#'+ui.view;if(location.hash!==h)history.replaceState
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(LABEL[v]&&v!==ui.view)go(v)});
 addEventListener('beforeunload',e=>{if(ui.dirty){e.preventDefault();e.returnValue=''}});
 
+function renderTabs(){
+ const tb=document.getElementById('tabbar');if(!tb)return;
+ const cnt={facturas:db.invoices.filter(d=>!d.vfDraft&&d.status==='Pendiente de cobro').length,notas:db.notes.filter(d=>d.status==='Pendiente').length};
+ const inMas=!['inicio','presupuestos','facturas','notas'].includes(ui.view);
+ tb.innerHTML=[['inicio','Inicio','home'],['presupuestos','Presup.','file'],['facturas','Facturas','receipt'],['notas','Notas','clip'],['mas','Más','dots']].map(([k,n,i])=>{const on=k==='mas'?inMas:ui.view===k;return `<button data-go="${k}" class="${on?'on':''}" ${on?'aria-current="page"':''} aria-label="${esc(LABEL[k]||n)}">${i==='dots'?'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>':ic(i)}<span>${n}</span>${cnt[k]?`<span class="tb">${cnt[k]}</span>`:''}</button>`}).join('');
+}
+function vMas(){
+ const items=[['contabilidad','Contabilidad · fotos de gastos','ledger'],['ganancias','Lo que gano','coins'],['clientes','Clientes','users'],['proveedores','Proveedores','truck'],['totales','Totales del año','chart'],...(isAdmin()?[['configuracion','Configuración','gear']]:[])];
+ return `<div class="mas"><div class="mlist">${items.map(([k,n,i])=>`<button data-go="${k}">${ic(i)}<span>${esc(n)}</span>›</button>`).join('')}</div>`+(CLOUD&&CUR?`<div class="mcg"><div class="sub" style="margin:0">Empresa</div><b style="font-size:16px">${esc(CUR.name)}</b><div class="sub" style="margin:0;overflow-wrap:anywhere">${esc(CUSER?.email||'')}</div><button class="btn" data-cg="switch" style="min-height:46px;justify-content:center">Cambiar de empresa</button><div class="row"><button class="btn" data-cg="pass">Mi contraseña</button><button class="btn del" data-cg="out">Salir</button></div></div>`:'')+`</div>`;
+}
 function renderNav(){
+ renderTabs();
  const cnt={presupuestos:db.budgets.filter(d=>d.status==='Enviado').length,facturas:db.invoices.filter(d=>!d.vfDraft&&d.status==='Pendiente de cobro').length,notas:db.notes.filter(d=>d.status==='Pendiente').length};
  document.getElementById('nav').innerHTML=NAV.map(([g,items])=>[g,items.filter(([k])=>k!=='configuracion'||isAdmin())]).filter(([g,items])=>items.length).map(([g,items])=>(g?`<div class="grp">${g}</div>`:'<div style="height:8px"></div>')+items.map(([k,n,i])=>`<button data-go="${k}" class="${ui.view===k?'on':''}" ${ui.view===k?'aria-current="page"':''}>${ic(i)}<span>${n}</span>${cnt[k]?`<span class="tag" title="Pendientes">${cnt[k]}</span>`:''}</button>`).join('')).join('');
 }
@@ -724,6 +768,7 @@ function docRows(kind){
  if(!all.length)return `<div class="empty"><b>Aún no hay ${esc(LABEL[kind].toLowerCase())}</b>Crea el primero y aparecerá aquí.<br><button class="btn pri" data-new="${kind}">${ic('plus')}Crear</button></div>`;
  const rows=all.filter(d=>(!ui.filter||d.status===ui.filter)&&(!q||`${d.number} ${d.party.name} ${d.party.nif} ${d.work||''} ${d.site||''} ${d.party.address||''} ${d.vf?'verifactu':''}`.toLocaleLowerCase('es').includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||(parseInt(b.number)||0)-(parseInt(a.number)||0));
  if(!rows.length)return `<div class="empty"><b>Sin resultados</b>Prueba con otra búsqueda o quita el filtro.</div>`;
+ if(isMob())return `<div class="mcards">${rows.map(d=>{const sc=stCls(kind,d.status),pc=sc==='ok'?'ok':sc==='bad'?'bad':'wait';const sub=[kind==='notas'?'':(d.number?'n.º '+String(d.number).replace(/^Rectificativa\s*/i,'Rect. '):''),fdate(d.date),dirOf(d)||d.work||''].filter(Boolean).join(' · ');return `<div class="mcard" data-open="${kind}" data-id="${d.id}"><div class="r1"><div><div class="nm">${esc(d.party.name||'(sin cliente)')}</div><div class="sb">${esc(sub)}</div></div><div class="am">${eur(totals(kind,d).total)}</div></div><div class="r2"><select class="stsel ${pc}" aria-label="Estado de ${esc(d.number||d.party.name)}" data-setst="${kind}" data-id="${d.id}">${KINDS[kind].states.map(x=>`<option ${x===d.status?'selected':''}>${esc(x)}</option>`).join('')}</select>${d.review?'<span class="st warn">Revisar</span>':''}${vfBadge(d)}<span class="sp"></span><button class="btn ic" title="PDF" aria-label="PDF" data-pdf="${kind}" data-id="${d.id}">${ic('dl')}</button></div></div>`}).join('')}</div>`;
  return `<div class="tw"><table class="stack"><thead><tr>${kind==='notas'?'':'<th>N.º</th>'}<th>Fecha</th><th>Cliente y dirección</th><th>${kind==='facturas'?'IVA':'Obra'}</th><th>Estado</th><th class="r">Total</th><th></th></tr></thead><tbody>${rows.map(d=>`<tr class="click" data-open="${kind}" data-id="${d.id}">${kind==='notas'?'':`<td class="strong nw" data-l="N.º">${String(d.number).replace(/^Rectificativa\s*/i,'Rect. ').split(' ').map(w=>`<span class="nwr">${esc(w)}</span>`).join(' ')||'—'}</td>`}<td class="nw" data-l="Fecha">${fdate(d.date)}</td><td data-l="Cliente"><span class="strong">${esc(d.party.name)}</span>${dirOf(d)?`<span class="sub dline">${ic('pin')}${esc(dirOf(d))}</span>`:''}${kind!=='notas'&&!(!d.em||d.em.id===mainEm().id)?`<br><span class="sub">Emite: ${esc(emOf(d).owner)}</span>`:''}</td><td data-l="${kind==='facturas'?'IVA':'Obra'}">${kind==='facturas'?esc(TAX[d.tax].x):esc(d.work||'—')}</td><td data-l="Estado"><span class="st ${stCls(kind,d.status)}">${esc(d.status)}</span>${d.invoicedIn?` <span class="st info">Facturada · n.º ${esc(d.invoicedIn.number)}</span>`:''}${d.review?'<span class="st warn" style="margin-left:6px">Revisar</span>':''}${vfBadge(d)}</td><td class="r strong" data-l="Total">${eur(totals(kind,d).total)}</td><td class="ra"><div class="rowacts"><select class="stsel" title="Cambiar el estado" aria-label="Estado de ${esc(d.number||d.party.name)}" data-setst="${kind}" data-id="${d.id}" style="height:36px;border:1px solid #cfd8e3;border-radius:8px;padding:0 8px;font:inherit;font-size:13px;background:#fff;cursor:pointer;max-width:170px">${KINDS[kind].states.map(x=>`<option ${x===d.status?'selected':''}>${esc(x)}</option>`).join('')}</select><button class="btn ic" title="Imprimir" aria-label="Imprimir" data-prt="${kind}" data-id="${d.id}">${ic('print')}</button><button class="btn ic" title="Exportar PDF" aria-label="PDF" data-pdf="${kind}" data-id="${d.id}">${ic('dl')}</button><button class="btn ic" title="Duplicar" aria-label="Duplicar ${esc(d.number)}" data-dup="${kind}" data-id="${d.id}">${ic('copy')}</button><button class="btn ic del" title="Eliminar" aria-label="Eliminar ${esc(d.number)}" data-del="${kind}" data-id="${d.id}">${ic('trash')}</button></div></td></tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -968,7 +1013,7 @@ function reviewInfo(d){
  if(!d)return '';
  if(!d.review)return d.att&&!d.vf?`<p style="margin:-4px 0 14px"><button class="btn sm" data-adj="${d.id}">${ic('file')}Ver la factura original${d.src?' ('+esc(d.src)+')':''}</button></p>`:'';
  const why=(d.reviewWhy||[]);
- return `<div class="card pad" style="margin-bottom:14px;border-left:4px solid #c98a12"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div style="flex:1"><b>Importada de «${esc(d.src||'archivo')}»: pendiente de revisar</b><p class="sub" style="margin:4px 0 0">Compara los datos con la factura original. Al pulsar Guardar se quita la marca «Revisar».</p>${why.length?`<ul style="margin:8px 0 0 18px">${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</div>${d.att?`<button class="btn" data-adj="${d.id}">${ic('file')}Ver la factura original</button>`:''}</div></div>`;
+ return `<div class="card pad" style="margin-bottom:14px;border-left:4px solid #c98a12"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div style="flex:1 1 260px;min-width:0"><b>Importada de «${esc(d.src||'archivo')}»: pendiente de revisar</b><p class="sub" style="margin:4px 0 0">Compara los datos con la factura original. Al pulsar Guardar se quita la marca «Revisar».</p>${why.length?`<ul style="margin:8px 0 0 18px">${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</div>${d.att?`<button class="btn" data-adj="${d.id}">${ic('file')}Ver la factura original</button>`:''}</div></div>`;
 }
 async function showOriginal(id){
  busyHead='Abriendo la factura original';busy('Un momento');
@@ -1212,7 +1257,7 @@ document.addEventListener('submit',async e=>{
  try{await FB.signInWithEmailAndPassword(FBA,m,p)}catch(x){er.textContent=cErr(x)}
 });
 document.addEventListener('click',async e=>{
- const t=e.target.closest('button,[data-cg]');if(!t||!t.closest('#cgate,#sidefoot,.cbar'))return;
+ const t=e.target.closest('button,[data-cg]');if(!t||!t.closest('#cgate,#sidefoot,.cbar,.mcg'))return;
  if(t.id==='cgEye'){const p=document.getElementById('cgPass'),show=p.type==='password';p.type=show?'text':'password';t.textContent=show?'Ocultar':'Ver';t.setAttribute('aria-pressed',String(show));t.setAttribute('aria-label',show?'Ocultar la contraseña':'Mostrar la contraseña');p.focus();return}
  if(t.id==='cgForgot'){const m=document.getElementById('cgMail').value.trim();const er=document.getElementById('cgErr');if(!m){er.textContent='Escribe primero tu correo.';return}try{await FB.sendPasswordResetEmail(FBA,m);er.style.color='#0f5a32';er.textContent='Listo: te hemos enviado un correo a '+m+' para poner una contraseña nueva. Si no lo ves, mira en correo no deseado.'}catch(x){er.textContent=cErr(x)}return}
  const a=t.dataset.cg;if(!a)return;
@@ -2219,8 +2264,10 @@ function render(){
  else if(v==='configuracion')h=vConfig();
  else if(v==='totales')h=vTot();
  else if(v==='ganancias')h=ui.draft?vRealEdit():vReal();
+ else if(v==='mas')h=vMas();
  else h=vInicio();
- M.innerHTML=(CLOUD&&CUR?`<div class="cbar"><b>${esc(CUR.name)}</b><button class="linkbtn" data-cg="switch">Cambiar de empresa</button><button class="linkbtn" data-cg="out">Salir</button></div>`:'')+h;
+ const mh=`<div class="mhead"><div><small>${esc(CLOUD&&CUR?CUR.name:C().name)}</small><b>${esc(v==='inicio'?'Inicio':ui.draft&&KINDS[v]?docName(v,ui.draft):LABEL[v]||'')}</b></div>${CLOUD&&CUR?'<button data-go="mas">Empresa</button>':''}</div>`;
+ M.innerHTML=mh+(CLOUD&&CUR?`<div class="cbar"><b>${esc(CUR.name)}</b><button class="linkbtn" data-cg="switch">Cambiar de empresa</button><button class="linkbtn" data-cg="out">Salir</button></div>`:'')+h;
  if(KINDS[v]&&ui.draft){refreshDoc();refreshPreview(true);watchPreview()}else ro?.disconnect();
  if(v==='ganancias'&&ui.draft)refreshReal();
  document.title=(ui.draft&&KINDS[v]?`${docName(v,ui.draft)} · `:'')+'Airfoncal Gestión';
@@ -2286,9 +2333,10 @@ async function toInvoice(){
 }
 
 /* ---------- eventos ---------- */
+MOB.addEventListener('change',()=>{if(ui.view==='mas'&&!isMob())ui.view='inicio';render()});
 document.addEventListener('click',async e=>{
  if(e.target.closest('.stsel'))return;
- const t=e.target.closest('button,tr.click');if(!t||t.closest('#layer'))return;
+ const t=e.target.closest('button,tr.click,.mcard');if(!t||t.closest('#layer'))return;
  const ds=t.dataset;
  if(ds.pick){e.preventDefault();return pickParty(ds.pick)}
  if(ds.acall){const i=document.getElementById('f-party.name');i?.focus();return acOpen(i,true)}
