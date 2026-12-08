@@ -499,9 +499,11 @@ const MOB=matchMedia('(max-width:860px)');const isMob=()=>MOB.matches;
 const RGPD='En cumplimiento del RGPD le informamos de que el responsable de los datos que Vd. nos facilita es: Identifica: {TITULAR} – DNI: {NIF}. Dir. Postal: {DIRECCION}. Tel.: {TELEFONO}. E-mail: {EMAIL}. En AIRFONCAL MJ tratamos la información que nos facilita con el fin de atender sus consultas. Los datos proporcionados se conservarán mientras no solicite el cese de la actividad. Los datos no se cederán a terceros salvo en los casos en que exista una obligación legal. Usted tiene derecho a obtener confirmación sobre si en AIRFONCAL MJ estamos tratando sus datos personales, por tanto tiene derecho a acceder a sus datos personales, rectificar los datos inexactos o solicitar su supresión cuando los datos ya no sean necesarios para los fines que fueron recogidos. Para cualquier información que necesite en relación a sus datos personales ponemos a su disposición nuestra POLÍTICA DE PRIVACIDAD Y TRATAMIENTO DE DATOS, a la que puede acceder solicitándonosla en nuestro teléfono o en nuestra dirección de correo electrónico.';
 const RGPD_TPL=RGPD.replace('{TITULAR}','{TITULAR}').replace('{NIF}','{NIF}').replace('{DIRECCION}','{DIRECCION}').replace('{TELEFONO}','{TELEFONO}').replace('{EMAIL}','{EMAIL}').replaceAll('AIRFONCAL MJ','{EMPRESA}');
 const LBL=(k,d)=>String(C()?.[k]??'').trim()||d;
-const INC=()=>LBL('incomeLabel','Ingresos'),EXP=()=>LBL('expenseLabel','Gastos'),OTH=()=>LBL('otherLabel','Seguridad Social');
+const INCr=()=>LBL('incomeLabel','Ingresos'),EXPr=()=>LBL('expenseLabel','Gastos'),OTHr=()=>LBL('otherLabel','Seguridad Social');
+// En pantalla siempre escapados (los escribe el usuario en Configuración).
+const INC=()=>esc(INCr()),EXP=()=>esc(EXPr()),OTH=()=>esc(OTHr());
 const SHEET=x=>x.toUpperCase().replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,31);
-function sheetNames(){const out=[],seen=new Set();for(const [n,d] of [[SHEET(INC()),'INGRESOS'],[SHEET(EXP()),'GASTOS'],[SHEET(OTH()),'SEGURIDAD SOCIAL']]){let x=n||d,k=2;while(seen.has(x))x=(n||d).slice(0,28)+' '+k++;seen.add(x);out.push(x)}return out}
+function sheetNames(){const out=[],seen=new Set();for(const [n,d] of [[SHEET(INCr()),'INGRESOS'],[SHEET(EXPr()),'GASTOS'],[SHEET(OTHr()),'SEGURIDAD SOCIAL']]){let x=n||d,k=2;while(seen.has(x))x=(n||d).slice(0,28)+' '+k++;seen.add(x);out.push(x)}return out}
 const OTH_SHEET=()=>sheetNames()[2];
 function company0(){return {incomeLabel:'Ingresos',expenseLabel:'Gastos',otherLabel:'Seguridad Social',name:'',activity:'',phones:'',email:'',web:'',
  emisores:[{id:'em1',owner:'',nif:'',addr:'',phones:'',email:'',bank:'',iban:'',main:true}],
@@ -544,7 +546,7 @@ function sample(){
 }
 const T3={"income":[],"expense":[],"other":[]};
 function blank0(){const b=blank();b.sample=false;const e=b.company.emisores[0];Object.assign(e,{owner:'',nif:'',addr:'',phones:'',email:'',web:'',bank:'',iban:''});return b}
-function blank(){const s=sample();return {...s,sample:false,clients:[],suppliers:[],budgets:[],invoices:[],notes:[],entries:[],others:[]}}
+function blank(){const s=sample();return {...s,sample:false,clients:[],suppliers:[],budgets:[],invoices:[],notes:[],entries:[],others:[],real:[]}}
 let db=null;
 let rev=SRV?.rev||0,saveTimer=null,saving=false,again=false;
 function persist(){if(window.AFG_CLOUD){cScheduleSync();return}if(!SRV){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}return}clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,250)}
@@ -759,7 +761,7 @@ function vInicio(){
   return `<div class="mhome">`+
   `<button class="mbig" data-golist="facturas|Pendiente de cobro"><span>Facturas por cobrar</span><strong>${eur(pend.reduce((a,d)=>a+totals('facturas',d).total,0))}</strong><small>${pl(pend.length,'factura','facturas')} · tocar para verlas</small></button>`+
   `<button class="mbig light" data-golist="notas|Pendiente"><span>Notas de cobro pendientes</span><strong>${eur(npend.reduce((a,d)=>a+totals('notas',d).total,0))}</strong><small>${pl(npend.length,'nota','notas')} · tocar para verlas</small></button>`+
-  `<div class="card pad mq"><h2>${q}.º trimestre de ${y}</h2><button class="mrow" data-goacc="income"><span>${esc(INC())} (base)</span><b>${eur(inc)}</b></button><button class="mrow" data-goacc="expense"><span>${esc(EXP())} (base)</span><b>${eur(exp)}</b></button><button class="mrow" data-go="ganancias"><span>Lo que gano en ${y}</span><b style="color:var(--ok)">${eur(gan)}</b></button></div></div>`}
+  `<div class="card pad mq"><h2>${q}.º trimestre de ${y}</h2><button class="mrow" data-goacc="income"><span>${INC()} (base)</span><b>${eur(inc)}</b></button><button class="mrow" data-goacc="expense"><span>${EXP()} (base)</span><b>${eur(exp)}</b></button><button class="mrow" data-go="ganancias"><span>Lo que gano en ${y}</span><b style="color:var(--ok)">${eur(gan)}</b></button></div></div>`}
  return banner()+head(C().name,'Presupuestos, facturas y cuentas en un solo sitio.')+(!mainEm().owner||!mainEm().nif?`<div class="warnbox" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="flex:1"><b>Falta ${isAdmin()?'tu nombre y tu NIF':'el nombre y el NIF de la empresa'}.</b> ${isAdmin()?'Rellénalos en Configuración para que salgan bien en las facturas.':'Pídele al administrador que los rellene en Configuración.'}</span>${isAdmin()?`<button class="btn sm pri" data-go="configuracion">${ic('gear')}Ir a Configuración</button>`:''}</div>`:'')+
  `<div class="kpis home"><div class="card kpi"><span>Presupuestos enviados</span><strong>${eur(sent.reduce((a,d)=>a+totals('presupuestos',d).total,0))}</strong><small>${sent.length} ${sent.length===1?'espera':'esperan'} respuesta · <button class="linkbtn" data-golist="presupuestos|Enviado">Ver y cambiar estado</button></small></div><div class="card kpi"><span>Facturas por cobrar</span><strong>${eur(pend.reduce((a,d)=>a+totals('facturas',d).total,0))}</strong><small>${pend.length} ${pend.length===1?'factura':'facturas'} · <button class="linkbtn" data-golist="facturas|Pendiente de cobro">Ver y cambiar estado</button></small></div><div class="card kpi"><span>Notas de cobro pendientes</span><strong>${eur(npend.reduce((a,d)=>a+totals('notas',d).total,0))}</strong><small>${npend.length} ${npend.length===1?'nota':'notas'} · <button class="linkbtn" data-golist="notas|Pendiente">Ver y cambiar estado</button></small></div><div class="card kpi"><span>${INC()} ${q}.º trimestre</span><strong>${eur(inc)}</strong><small>Base imponible · <button class="linkbtn" data-goacc="income">Ver</button></small></div><div class="card kpi"><span>${EXP()} ${q}.º trimestre</span><strong>${eur(exp)}</strong><small>Base + ${OTH().toLowerCase()} · <button class="linkbtn" data-goacc="expense">Ver</button></small></div>${(()=>{const rl=db.real.filter(r=>r.date.startsWith(y));return `<div class="card kpi"><span>Lo que gano en ${y}</span><strong>${eur(rl.reduce((a,r)=>a+realNet(r),0))}</strong><small>${rl.length?rl.length+' apuntes · <button class="linkbtn" data-go="ganancias">Ver</button> · ':''}<button class="linkbtn" data-act="newReal">Apuntar un ingreso</button></small></div>`})()}</div>`+
  `<div class="two" style="grid-template-columns:minmax(0,560px)">`+
@@ -882,7 +884,7 @@ async function saveDoc(){
  else d.items=cleanItems(d.items);
  if(kind==='facturas'){d.ret=num(d.ret)||0;if(!d.ret)delete d.ret}
  let numNote='';
- if(CLOUD&&kind==='facturas'&&!d.vf&&!d.vfDraft){const px=db.invoices.find(x=>x.id===d.id);if(!px||normNum(px.number)!==normNum(d.number)||px.date.slice(0,4)!==d.date.slice(0,4)){try{const nn=await cClaimNumber(d);if(nn){numNote=` Ojo: el n.º ${d.number} lo acaba de usar otra persona; se le ha puesto el n.º ${nn}.`;d.number=nn}}catch(e){numNote=' Sin conexión: no se ha podido comprobar en la nube que el número esté libre.'}}}
+ if(CLOUD&&kind==='facturas'&&!d.vf&&!d.vfDraft){const px=db.invoices.find(x=>x.id===d.id);if(!px||normNum(px.number)!==normNum(d.number)||px.date.slice(0,4)!==d.date.slice(0,4)){try{const nn=await cClaimNumber(d);if(nn){numNote=` Ojo: el n.º ${d.number} lo acaba de usar otra persona; se le ha puesto el n.º ${nn}.`;d.number=nn}if(px)cReleaseNumber(px)}catch(e){numNote=' Sin conexión: no se ha podido comprobar en la nube que el número esté libre.'}}}
  delete d.review;delete d.reviewWhy;
  if(d.vf){d.vf={...d.vf,numserie:d.number};if(d.vf.manual){d.vf.fecha=d.date;d.vf.importe=totals('facturas',d).total}}
  const added=ensureParty('clients',d);
@@ -1026,13 +1028,14 @@ function reviewInfo(d){
  return `<div class="card pad" style="margin-bottom:14px;border-left:4px solid #c98a12"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div style="flex:1 1 260px;min-width:0"><b>Importada de «${esc(d.src||'archivo')}»: pendiente de revisar</b><p class="sub" style="margin:4px 0 0">Compara los datos con la factura original. Al pulsar Guardar se quita la marca «Revisar».</p>${why.length?`<ul style="margin:8px 0 0 18px">${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</div>${d.att?`<button class="btn" data-adj="${d.id}">${ic('file')}Ver la factura original</button>`:''}</div></div>`;
 }
 async function showOriginal(id){
+ if(!SRV)return toast('El archivo original está guardado en el ordenador de la oficina: ábrelo desde el programa del PC.',true);
  busyHead='Abriendo la factura original';busy('Un momento');
  let html='';
  try{
   const r=await fetch('/api/adj?id='+encodeURIComponent(id));if(!r.ok)throw new Error('no se encuentra el archivo');
   const type=r.headers.get('content-type')||'',buf=new Uint8Array(await r.arrayBuffer());
   if(/pdf/.test(type)){
-   const pdfjs=await import('vendor/ocr/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='vendor/ocr/pdf.worker.min.mjs';
+   const pdfjs=await import('./vendor/ocr/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='vendor/ocr/pdf.worker.min.mjs';
    const doc=await pdfjs.getDocument({data:buf,isEvalSupported:false}).promise;
    for(let p=1;p<=Math.min(doc.numPages,6);p++){const pg=await doc.getPage(p),vp=pg.getViewport({scale:1.6}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:cx,viewport:vp}).promise;html+=`<img src="${c.toDataURL('image/jpeg',.8)}" alt="Página ${p}" style="width:100%;display:block;margin-bottom:10px;border:1px solid #dde3ea">`}
   }else html=`<img src="${URL.createObjectURL(new Blob([buf],{type}))}" alt="Factura original" style="width:100%;display:block">`;
@@ -1073,7 +1076,7 @@ async function readVfQR(file){
  try{await loadJsQR()}catch(e){return null}
  const isPdf=/\.pdf$/i.test(file.name)||/pdf/i.test(file.type);
  if(isPdf){
-  const pdfjs=await import('vendor/ocr/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='vendor/ocr/pdf.worker.min.mjs';
+  const pdfjs=await import('./vendor/ocr/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='vendor/ocr/pdf.worker.min.mjs';
   const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;
   for(let p=1;p<=Math.min(doc.numPages,3);p++){
    const pg=await doc.getPage(p);
@@ -1162,7 +1165,7 @@ async function originalPagesHtml(id,cls){
  const r=await fetch('/api/adj?id='+encodeURIComponent(id));if(!r.ok)throw new Error('no se encuentra el archivo');
  const type=r.headers.get('content-type')||'',buf=new Uint8Array(await r.arrayBuffer());
  if(/pdf/.test(type)){
-  const pdfjs=await import('vendor/ocr/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='vendor/ocr/pdf.worker.min.mjs';
+  const pdfjs=await import('./vendor/ocr/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='vendor/ocr/pdf.worker.min.mjs';
   const doc=await pdfjs.getDocument({data:buf,isEvalSupported:false}).promise;let html='';
   for(let p=1;p<=Math.min(doc.numPages,12);p++){const pg=await doc.getPage(p),vp=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:cx,viewport:vp}).promise;html+=`<img class="${cls}" src="${c.toDataURL('image/jpeg',.88)}" alt="Página ${p}">`}
   return {html,type,buf};
@@ -1204,7 +1207,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('.c');if(!b
 <\/script></body></html>`;
 }
 async function emitVf(id){
- if(!window.afgNative?.vfOpen)return toast('Esto solo funciona en el programa de Windows.',true);
+ if(!window.afgNative?.vfOpen)return toast('Emitir en Verifactu solo se puede desde el programa del ordenador.',true);
  const d=db.invoices.find(x=>x.id===id);if(!d)return toast('Guarda primero la factura.',true);
  if(!d.vfDraft)return toast('Esta factura no es un borrador para Verifactu.',true);
  const r=await window.afgNative.vfOpen(d.id,vfPanelHtml(d));
@@ -1387,6 +1390,13 @@ async function cClaimNumber(d){
   tx.set(ref,{used:{[k]:d.id}},{merge:true});return changed?k:null;
  });
  return Promise.race([run,new Promise((_,rej)=>setTimeout(()=>rej(new Error('offline')),7000))]);
+}
+// Al borrar una factura (o cambiarle el número) se libera su número, para poder volver a usarlo sin saltos.
+async function cReleaseNumber(d){
+ if(!CUR||!FBS||!d||d.vf||d.vfDraft||!d.number)return;
+ const y=d.date.slice(0,4),em=(d.em?.id||mainEm().id),ref=FB.doc(FBS,'empresas',CUR.id,'numeros',`${em}_${y}`),k=normNum(d.number);
+ const run=FB.runTransaction(FBS,async tx=>{const s=await tx.get(ref);if(!s.exists())return;const used={...(s.data().used||{})};if(used[k]!==d.id)return;delete used[k];tx.set(ref,{used})});
+ try{await Promise.race([run,new Promise((_,rej)=>setTimeout(()=>rej(new Error('offline')),7000))])}catch(e){}
 }
 function cBackup(){const x=JSON.parse(JSON.stringify(db));const n=`Copia_${fileSafe(CUR?.name||'Airfoncal')}_${today()}.json`;saveFile(n,new TextEncoder().encode(JSON.stringify(x,null,1)),'application/json')}
 function cSideFoot(){const sf=document.getElementById('sidefoot');if(!sf||!CUR)return;sf.innerHTML=`<div style="font-weight:700;color:inherit">${esc(CUR.name)}<\/div><div style="opacity:.8;overflow-wrap:anywhere">${esc(CUSER?.email||'')}${CUR.role==='admin'?'':' · sin Configuración'}<\/div><div style="display:flex;gap:10px;margin-top:6px"><button class="linkbtn" data-cg="switch" style="color:inherit">Cambiar de empresa<\/button><button class="linkbtn" data-cg="out" style="color:inherit">Salir<\/button><\/div><button class="linkbtn" data-cg="pass" style="color:inherit;margin-top:4px">Cambiar mi contraseña<\/button>`}
@@ -1779,7 +1789,7 @@ async function readInvoiceFile(file){
  let text='',cvs=[],preview='';
  if(isPdf){
   busy('Abriendo el PDF');
-  const pdfjs=await import('vendor/ocr/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='vendor/ocr/pdf.worker.min.mjs';
+  const pdfjs=await import('./vendor/ocr/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='vendor/ocr/pdf.worker.min.mjs';
   const doc=await pdfjs.getDocument({data:buf,isEvalSupported:false}).promise;
   const n=Math.min(doc.numPages,4);
   for(let p=1;p<=n;p++){const pg=await doc.getPage(p);text+=linesFromItems((await pg.getTextContent()).items)+'\n\n'}
@@ -2061,7 +2071,7 @@ async function importExcel(file){
   if(!L.income.length&&!L.expense.length&&!L.other.length)return toast('No encuentro hojas INGRESOS, GASTOS o IRPF con datos.',true);
   const plan=planImport(L),inc=plan.entries.filter(e=>e.kind==='income').length,exp=plan.entries.length-inc;
   if(!plan.entries.length&&!plan.others.length)return toast(`Nada nuevo: los ${plan.dup} apuntes de este Excel ya estaban.`);
-  const ok=await ask('Importar '+file.name,`Se van a añadir:\n· ${inc} facturas emitidas\n· ${exp} facturas de gasto\n· ${plan.others.length} apuntes de ${OTH().toLowerCase()}\n· ${plan.clients.length} clientes y ${plan.suppliers.length} proveedores nuevos a tus listas${plan.dup?`\n\n${plan.dup} apuntes ya estaban y se saltan.`:''}`,'Importar');
+  const ok=await ask('Importar '+file.name,`Se van a añadir:\n· ${inc} facturas emitidas\n· ${exp} facturas de gasto\n· ${plan.others.length} apuntes de ${OTHr().toLowerCase()}\n· ${plan.clients.length} clientes y ${plan.suppliers.length} proveedores nuevos a tus listas${plan.dup?`\n\n${plan.dup} apuntes ya estaban y se saltan.`:''}`,'Importar');
   if(!ok)return;
   applyImport(plan);persist();
   const last=[...plan.entries,...plan.others].map(x=>x.date).sort().pop();if(last){ui.acc.year=last.slice(0,4);ui.acc.q=qOf(last)}
@@ -2251,7 +2261,7 @@ async function saveParty(){
 /* ---------- Configuración ---------- */
 function vConfig(){
  if(!ui.cfg)ui.cfg=clone(C());
- if(ui.cfg.otherLabel==null)ui.cfg.otherLabel=OTH();if(ui.cfg.incomeLabel==null)ui.cfg.incomeLabel=INC();if(ui.cfg.expenseLabel==null)ui.cfg.expenseLabel=EXP();
+ if(ui.cfg.otherLabel==null)ui.cfg.otherLabel=OTHr();if(ui.cfg.incomeLabel==null)ui.cfg.incomeLabel=INCr();if(ui.cfg.expenseLabel==null)ui.cfg.expenseLabel=EXPr();
  const c=ui.cfg,f=(lab,key,o={})=>F(lab,'c.'+key,getPath({c},'c.'+key),o);
  return head('Configuración','Datos que salen en los documentos y textos que puedes reutilizar.',`<button class="btn pri" data-act="saveCfg">${ic('check')}Guardar cambios</button>`)+
  `<div class="two"><div class="form">
@@ -2410,7 +2420,7 @@ document.addEventListener('click',async e=>{
  if(a==='print'){if(ui.dirty)return toast('Guarda antes de imprimir.',true);return printDoc(ui.view,ui.draft.id)}
  if(a==='excel'){const x=buildExcel(ui.acc.year,ui.acc.q);if(!x.counts.some(Boolean))return toast('No hay apuntes en este periodo.',true);return saveFile(x.name,x.bytes)}
  if(a==='saveCfg'){const c=ui.cfg;if(!c.emisores.some(e=>e.main))c.emisores[0].main=true;c.payLib=c.payLib.filter(p=>p.n||p.x);c.invPayLib=(c.invPayLib||[]).filter(p=>(p.n||'').trim()||(p.x||'').trim()).map(p=>({...p,n:(p.n||'').trim()||'Forma de pago'}));if(String(c.invPay).startsWith('lib:')&&!c.invPayLib.some(p=>'lib:'+p.id===c.invPay))c.invPay='transfer';c.condLib=c.condLib.filter(x=>x.t||x.x);db.company=clone(c);persist();ui.dirty=false;ui.cfg=null;render();return toast('Configuración guardada.')}
- if(a==='wipe'){if(await ask('Empezar vacío','Se borrarán los datos de ejemplo. Los datos de la empresa se conservan.','Vaciar',true)){const c=C();db=blank();db.company=c;ui.cfg=null;persist();go('inicio',true)}return}
+ if(a==='wipe'){const real=CLOUD||SRV||!db.sample;if(await ask('Empezar vacío',real?(CLOUD?'Se borrarán TODOS los presupuestos, facturas, notas, clientes, proveedores y apuntes de contabilidad de «'+(CUR?.name||'')+'», en todos los aparatos'+(CUR?.shared?' y también para la otra persona':'')+'. Antes se descargará sola una copia de seguridad. Solo se conservan los datos de Configuración.':'Se borrarán TODOS los presupuestos, facturas, notas, clientes, proveedores y apuntes de contabilidad. Antes se guarda sola una copia en la carpeta «copias». Solo se conservan los datos de Configuración.'):'Se borrarán los datos de ejemplo. Los datos de la empresa se conservan.','Borrar todo',true)){if(real&&!(await ask('¿Seguro?','Esto no se puede deshacer desde el programa. Solo se podría recuperar restaurando la copia de seguridad.','Sí, borrar todo',true)))return;if(CLOUD){try{cBackup();await cLocalCopy()}catch(e){}}const c=C();db=blank();db.company=c;ui.cfg=null;persist();go('inicio',true)}return}
  if(a==='reset'){if(await ask('Volver a cargar','Se sustituirán los datos actuales por los de 2026 (1.er a 3.er trimestre) y los modelos.','Cargar',true)){db=sample();persist();ui.cfg=null;go('inicio',true)}return}
 });
 async function del(kind,id){
@@ -2420,6 +2430,7 @@ async function del(kind,id){
  if(kind==='proveedores'){const n=db.entries.filter(d=>d.partyId===id).length;if(n)msg=`Tiene ${n} facturas de gasto. Se conservan; solo desaparece la ficha.`}
  if(kind==='facturas')msg='Desaparecerá también de Contabilidad y del Excel. Esta acción no se puede deshacer.';
  if(!(await ask(`¿Eliminar ${isDoc?docName(kind,x).replace(/^./,c=>c.toLowerCase()):x.name}?`,msg,'Eliminar',true)))return;
+ if(CLOUD&&kind==='facturas')cReleaseNumber(x);
  db[col]=db[col].filter(y=>y.id!==id);
  if(kind==='facturas')for(const n of db.notes)if(n.invoicedIn?.id===id)delete n.invoicedIn;
  if(!isDoc)[...db.budgets,...db.invoices,...db.notes,...db.entries].forEach(d=>{if(d.partyId===id)d.partyId=''});
