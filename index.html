@@ -355,6 +355,7 @@ body.printing #hello{display:none}
 .cg-box h2{margin:0 0 12px;font-size:20px}.cg-form{display:flex;flex-direction:column;gap:12px}.cg-form label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
 .cg-msg{color:#4a6175;margin:0 0 10px}.cg-err{color:#b3261e;min-height:1em;margin:0}.cg-list{display:flex;flex-direction:column;gap:10px;margin:6px 0 16px}
 .cg-emp{text-align:left;border:1px solid #d5dee6;background:#f7fafc;border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}.cg-emp:hover{border-color:#1f6fb2;background:#eef5fb}.cg-emp b{display:block;font-size:16px}.cg-emp small{color:#5c7083}
+.cg-pw{display:flex;gap:6px}.cg-pw .in{flex:1;min-width:0}.cg-pw button{border:1px solid #c5d2dd;background:#fff;border-radius:10px;padding:0 14px;font:inherit;font-weight:600;cursor:pointer}
 .cg-fs{border:1px solid #e0e7ee;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}.cg-fs legend{font-weight:600;font-size:14px;padding:0 4px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Airfoncal"><link rel="apple-touch-icon" href="icono-180.png"><meta name="theme-color" content="#0f2a44"></head>
@@ -1193,14 +1194,14 @@ function cGate(html){let g=document.getElementById('cgate');if(!g){g=document.cr
 function cGateClose(){document.getElementById('cgate')?.remove()}
 function cErr(e){const c=String(e?.code||e?.message||e);return /invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'Correo o contraseña incorrectos.':/too-many-requests/.test(c)?'Demasiados intentos. Espera unos minutos.':/network|unavailable|offline/.test(c)?'Sin conexión a internet.':/permission/.test(c)?'No tienes permiso para esto.':'Error: '+c}
 function cLogin(msg){
- cGate(`<form id="cgLogin" class="cg-form"><h2>Entrar<\/h2>${msg?`<p class="cg-msg">${esc(msg)}<\/p>`:''}<label>Correo<input class="in" type="email" id="cgMail" autocomplete="username" required><\/label><label>Contraseña<input class="in" type="password" id="cgPass" autocomplete="current-password" required><\/label><button class="btn pri" type="submit">Entrar<\/button><button class="linkbtn" type="button" id="cgForgot">¿Has olvidado la contraseña?<\/button><p class="cg-err" id="cgErr" role="alert"><\/p><\/form>`);
+ cGate(`<form id="cgLogin" class="cg-form"><h2>Entrar<\/h2>${msg?`<p class="cg-msg">${esc(msg)}<\/p>`:''}<label>Correo<input class="in" type="email" id="cgMail" autocomplete="username" required><\/label><label>Contraseña<span class="cg-pw"><input class="in" type="password" id="cgPass" autocomplete="current-password" required><button type="button" id="cgEye" aria-label="Mostrar la contraseña" aria-pressed="false">Ver<\/button><\/span><\/label><button class="btn pri" type="submit">Entrar<\/button><button class="btn" type="button" id="cgForgot">He olvidado la contraseña<\/button><p class="cg-msg" style="font-size:13px;margin:0">Si la olvidas, escribe tu correo arriba y pulsa «He olvidado la contraseña»: te llegará un correo para poner una nueva (mira también en correo no deseado).<\/p><p class="cg-err" id="cgErr" role="alert"><\/p><\/form>`);
  setTimeout(()=>document.getElementById('cgMail')?.focus(),50);
 }
 async function cBoot(){
  if(!window.FB){cGate('<p class="cg-err">No se ha podido cargar el programa. Comprueba la conexión a internet y vuelve a abrirlo.<\/p>');return}
  cGate('<p class="cg-msg">Conectando…<\/p>');
  const app=FB.initializeApp(CLOUD.firebase);
- FBA=FB.getAuth(app);
+ FBA=FB.getAuth(app);try{FBA.languageCode='es'}catch(e){}
  try{FBS=FB.initializeFirestore(app,{localCache:FB.persistentLocalCache({tabManager:FB.persistentMultipleTabManager()})})}catch(e){FBS=FB.initializeFirestore(app,{localCache:FB.memoryLocalCache()})}
  try{await FB.setPersistence(FBA,FB.browserLocalPersistence)}catch(e){}
  FB.onAuthStateChanged(FBA,u=>{CUSER=u;if(!u){cStop();cLogin();return}cAfterLogin()});
@@ -1212,12 +1213,14 @@ document.addEventListener('submit',async e=>{
 });
 document.addEventListener('click',async e=>{
  const t=e.target.closest('button,[data-cg]');if(!t||!t.closest('#cgate,#sidefoot,.cbar'))return;
- if(t.id==='cgForgot'){const m=document.getElementById('cgMail').value.trim();const er=document.getElementById('cgErr');if(!m){er.textContent='Escribe primero tu correo.';return}try{await FB.sendPasswordResetEmail(FBA,m);er.textContent='Te hemos enviado un correo para cambiar la contraseña.'}catch(x){er.textContent=cErr(x)}return}
+ if(t.id==='cgEye'){const p=document.getElementById('cgPass'),show=p.type==='password';p.type=show?'text':'password';t.textContent=show?'Ocultar':'Ver';t.setAttribute('aria-pressed',String(show));t.setAttribute('aria-label',show?'Ocultar la contraseña':'Mostrar la contraseña');p.focus();return}
+ if(t.id==='cgForgot'){const m=document.getElementById('cgMail').value.trim();const er=document.getElementById('cgErr');if(!m){er.textContent='Escribe primero tu correo.';return}try{await FB.sendPasswordResetEmail(FBA,m);er.style.color='#0f5a32';er.textContent='Listo: te hemos enviado un correo a '+m+' para poner una contraseña nueva. Si no lo ves, mira en correo no deseado.'}catch(x){er.textContent=cErr(x)}return}
  const a=t.dataset.cg;if(!a)return;
  if(a==='open')return cOpen(t.dataset.id);
  if(a==='new')return cNewForm();
  if(a==='back')return cChooser();
  if(a==='out'){if(!(await cLeave()))return;await FB.signOut(FBA);return}
+ if(a==='pass'){if(!(await ask('Cambiar la contraseña','Te enviaremos un correo a '+(CUSER?.email||'')+' con un enlace para poner una contraseña nueva.','Enviar el correo')))return;try{await FB.sendPasswordResetEmail(FBA,CUSER.email);toast('Correo enviado a '+CUSER.email+'. Mira también en correo no deseado.')}catch(x){toast(cErr(x),true)}return}
  if(a==='switch'){if(!(await cLeave()))return;return cChooser()}
 });
 async function cLeave(){if(ui.dirty&&!(await ask('Tienes cambios sin guardar','Si sales ahora, se perderán los cambios del documento abierto.','Salir sin guardar',true)))return false;await cFlush();cStop();ui.draft=null;ui.dirty=false;return true}
@@ -1330,7 +1333,7 @@ async function cClaimNumber(d){
  return Promise.race([run,new Promise((_,rej)=>setTimeout(()=>rej(new Error('offline')),7000))]);
 }
 function cBackup(){const x=JSON.parse(JSON.stringify(db));const n=`Copia_${fileSafe(CUR?.name||'Airfoncal')}_${today()}.json`;saveFile(n,new TextEncoder().encode(JSON.stringify(x,null,1)),'application/json')}
-function cSideFoot(){const sf=document.getElementById('sidefoot');if(!sf||!CUR)return;sf.innerHTML=`<div style="font-weight:700;color:inherit">${esc(CUR.name)}<\/div><div style="opacity:.8;overflow-wrap:anywhere">${esc(CUSER?.email||'')}${CUR.role==='admin'?'':' · sin Configuración'}<\/div><div style="display:flex;gap:10px;margin-top:6px"><button class="linkbtn" data-cg="switch" style="color:inherit">Cambiar de empresa<\/button><button class="linkbtn" data-cg="out" style="color:inherit">Salir<\/button><\/div>`}
+function cSideFoot(){const sf=document.getElementById('sidefoot');if(!sf||!CUR)return;sf.innerHTML=`<div style="font-weight:700;color:inherit">${esc(CUR.name)}<\/div><div style="opacity:.8;overflow-wrap:anywhere">${esc(CUSER?.email||'')}${CUR.role==='admin'?'':' · sin Configuración'}<\/div><div style="display:flex;gap:10px;margin-top:6px"><button class="linkbtn" data-cg="switch" style="color:inherit">Cambiar de empresa<\/button><button class="linkbtn" data-cg="out" style="color:inherit">Salir<\/button><\/div><button class="linkbtn" data-cg="pass" style="color:inherit;margin-top:4px">Cambiar mi contraseña<\/button>`}
 
 function emptyAcc(t,x,kind){return `<div class="empty"><b>${t}</b>${x}${kind?`<br><button class="btn pri" data-newentry="${kind}">${ic('plus')}Añadir</button>`:''}</div>`}
 // Lector de facturas de gasto: a partir del texto (PDF o reconocido por OCR)
