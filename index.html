@@ -102,6 +102,8 @@ tr.click:hover{background:var(--soft)}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .empty .btn{margin-top:14px}
 .ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+/* Pantalla ancha: la vista previa se queda fija al lado y se desplaza por su cuenta */
+@media(min-width:1181px){.ed>:nth-child(2){position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}}
 .form{display:grid;gap:16px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
@@ -426,7 +428,7 @@ body.printing #hello{display:none}
 <nav id="tabbar" aria-label="Secciones"></nav>
 <div id="layer"></div>
 <div id="print"></div>
-<script src="vendor/firebase.js"></script><script>window.AFG_BUILD="c0caec8de1a3";window.AFG_CLOUD={"firebase": {"apiKey": "AIzaSyCtOkjDQSHLfLOMZw0SwTx6MI7qSVWHG-g", "authDomain": "airfoncalmj-gestion.firebaseapp.com", "projectId": "airfoncalmj-gestion", "storageBucket": "airfoncalmj-gestion.firebasestorage.app", "messagingSenderId": "924973822042", "appId": "1:924973822042:web:8f23119902f08123a5e863"}};</script>
+<script src="vendor/firebase.js"></script><script>window.AFG_BUILD="9809357b4c27";window.AFG_CLOUD={"firebase": {"apiKey": "AIzaSyCtOkjDQSHLfLOMZw0SwTx6MI7qSVWHG-g", "authDomain": "airfoncalmj-gestion.firebaseapp.com", "projectId": "airfoncalmj-gestion", "storageBucket": "airfoncalmj-gestion.firebasestorage.app", "messagingSenderId": "924973822042", "appId": "1:924973822042:web:8f23119902f08123a5e863"}};</script>
 <script>
 {
 const SRV=window.AFG_SERVER||null;
