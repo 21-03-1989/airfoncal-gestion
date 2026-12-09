@@ -428,7 +428,7 @@ body.printing #hello{display:none}
 <nav id="tabbar" aria-label="Secciones"></nav>
 <div id="layer"></div>
 <div id="print"></div>
-<script src="vendor/firebase.js"></script><script>window.AFG_BUILD="9809357b4c27";window.AFG_CLOUD={"firebase": {"apiKey": "AIzaSyCtOkjDQSHLfLOMZw0SwTx6MI7qSVWHG-g", "authDomain": "airfoncalmj-gestion.firebaseapp.com", "projectId": "airfoncalmj-gestion", "storageBucket": "airfoncalmj-gestion.firebasestorage.app", "messagingSenderId": "924973822042", "appId": "1:924973822042:web:8f23119902f08123a5e863"}};</script>
+<script src="vendor/firebase.js"></script><script>window.AFG_BUILD="970b81fc9b86";window.AFG_CLOUD={"firebase": {"apiKey": "AIzaSyCtOkjDQSHLfLOMZw0SwTx6MI7qSVWHG-g", "authDomain": "airfoncalmj-gestion.firebaseapp.com", "projectId": "airfoncalmj-gestion", "storageBucket": "airfoncalmj-gestion.firebasestorage.app", "messagingSenderId": "924973822042", "appId": "1:924973822042:web:8f23119902f08123a5e863"}};</script>
 <script>
 {
 const SRV=window.AFG_SERVER||null;
@@ -2356,6 +2356,10 @@ async function toInvoice(){
 }
 
 /* ---------- eventos ---------- */
+// Casillas de números: al entrar se selecciona todo, para que lo que escribas sustituya al valor (evita poner 12 en vez de 2)
+{let justF=null;document.addEventListener('focusin',e=>{const t=e.target;if(t?.matches?.('input[inputmode="decimal"],input[type="number"]')){justF=t;setTimeout(()=>{try{t.select()}catch(x){}},0)}});
+document.addEventListener('mouseup',e=>{if(justF&&e.target===justF){e.preventDefault();justF=null}},true);
+document.addEventListener('mousedown',e=>{if(e.target!==justF)justF=null},true);}
 MOB.addEventListener('change',()=>{if(ui.view==='mas'&&!isMob())ui.view='inicio';render()});
 document.addEventListener('click',async e=>{
  if(e.target.closest('.stsel'))return;
