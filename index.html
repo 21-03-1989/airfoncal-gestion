@@ -428,7 +428,7 @@ body.printing #hello{display:none}
 <nav id="tabbar" aria-label="Secciones"></nav>
 <div id="layer"></div>
 <div id="print"></div>
-<script src="vendor/firebase.js"></script><script>window.AFG_BUILD="970b81fc9b86";window.AFG_CLOUD={"firebase": {"apiKey": "AIzaSyCtOkjDQSHLfLOMZw0SwTx6MI7qSVWHG-g", "authDomain": "airfoncalmj-gestion.firebaseapp.com", "projectId": "airfoncalmj-gestion", "storageBucket": "airfoncalmj-gestion.firebasestorage.app", "messagingSenderId": "924973822042", "appId": "1:924973822042:web:8f23119902f08123a5e863"}};</script>
+<script src="vendor/firebase.js"></script><script>window.AFG_BUILD="d9efef4e969a";window.AFG_CLOUD={"firebase": {"apiKey": "AIzaSyCtOkjDQSHLfLOMZw0SwTx6MI7qSVWHG-g", "authDomain": "airfoncalmj-gestion.firebaseapp.com", "projectId": "airfoncalmj-gestion", "storageBucket": "airfoncalmj-gestion.firebasestorage.app", "messagingSenderId": "924973822042", "appId": "1:924973822042:web:8f23119902f08123a5e863"}};</script>
 <script>
 {
 const SRV=window.AFG_SERVER||null;
@@ -638,12 +638,14 @@ function summaryBlocks(d){
  ];
 }
 function noteBlocks(d){
- const it=d.items[0]||{t:'',p:''},amt=num(it.p),iva='';
+ const it=d.items[0]||{t:'',p:''},amt=num(it.p),iva='',its=d.items.filter(i=>String(i.t).trim()||num(i.p));
  return {blocks:[
   `<div class="i-title"><h1>NOTA DE COBRO</h1><div class="i-ul"><i></i></div></div>`,
   `<div class="i-cards" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="i-card"><h5>Cliente</h5><div><b>${esc(d.party.name)||'—'}</b>${d.party.address?`\n${esc(d.party.address)}`:''}${d.work?`\n\nObra: ${esc(d.work)}`:''}</div></div></div>`,
-  `<div><h3 class="i-sec">Concepto</h3><div class="n-box">${esc(it.t)||'<span style="color:#9aabb8">Sin concepto todavía</span>'}</div></div>`,
-  `<div class="i-tot" style="margin-top:22px"><span>Importe${iva}</span><b>${Number.isFinite(amt)?eur(amt):'—'}</b></div>`
+  ...(its.length>1?[`<div><h3 class="i-sec">Conceptos</h3></div>`,...its.map(x=>`<div class="n-box" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start;margin-top:8px;min-height:0;padding:11px 16px"><div>${esc(x.t)||'<span style="color:#9aabb8">Sin concepto</span>'}</div><b style="white-space:nowrap">${Number.isFinite(num(x.p))?eur(num(x.p)):'—'}</b></div>`),
+   `<div class="i-tot" style="margin-top:22px"><span>Total</span><b>${eur(its.reduce((a,x)=>a+(Number.isFinite(num(x.p))?num(x.p):0),0))}</b></div>`]
+  :[`<div><h3 class="i-sec">Concepto</h3><div class="n-box">${esc(it.t)||'<span style="color:#9aabb8">Sin concepto todavía</span>'}</div></div>`,
+  `<div class="i-tot" style="margin-top:22px"><span>Importe${iva}</span><b>${Number.isFinite(amt)?eur(amt):'—'}</b></div>`])
  ]};
 }
 function invoiceBlocks(kind,d){
@@ -831,9 +833,8 @@ function vDocEdit(kind){
   `<div class="card pad"><div class="top" style="margin:0 0 12px;align-items:center"><h2 style="margin:0">Partidas</h2><button class="btn sm" data-act="addChap">${ic('plus')}Capítulo</button></div><div id="chaps">${chapsHtml(d)}</div>${ui.errs.items?`<p class="errt">${esc(ui.errs.items)}</p>`:''}<div class="tot" id="tot"></div><p class="hint">Decimales con coma: 38,50. ${d.layout==='tabla'?'En tabla única los capítulos sirven para agrupar el resumen final.':''}</p></div>`+
   payCardBud(d)+condsCard(d);
  }else if(kind==='notas'){
-  const it=d.items[0];
   main=`<div class="card pad"><h2>Nota</h2><div class="grid">${F('Fecha *','date',d.date,{type:'date'})}${S('Estado','status',k.states.map(s=>[s,s]),d.status)}${F('Obra o trabajo','work',d.work,{w:1,ph:'Opcional'})}</div></div>`+
-  `<div class="card pad"><h2>Concepto e importe</h2><div class="grid">${F('Concepto *','items.0.t',it.t,{w:1,area:1,rows:7,ph:'Escribe lo que quieras: trabajos, obras, cantidades…'})}${F('Importe € *','items.0.p',it.p,{num:1})}</div>${ui.errs.items?`<p class="errt">${esc(ui.errs.items)}</p>`:''}</div>`;
+  `<div class="card pad"><div class="top" style="margin:0 0 12px;align-items:center"><h2 style="margin:0">Conceptos e importes</h2><button class="btn sm" data-act="addLine">${ic('plus')}Añadir concepto</button></div><div id="lines">${noteLinesHtml(d)}</div>${ui.errs.items?`<p class="errt">${esc(ui.errs.items)}</p>`:''}<div class="tot" id="tot"></div></div>`;
  }else{
   main=`<div class="card pad"><h2>${esc(k.title)}</h2><div class="grid">${d.vfDraft?`<div class="f"><span class="lab">Número</span><div class="in" style="background:#f3f6f9;color:#5c7083">Lo pone Hacienda al emitir</div></div>`:d.vf?F('Número de Verifactu (serie y número) *','number',d.number,{ph:'Como sale en la factura de Hacienda'}):F('Número *','number',d.number)}${F('Fecha *','date',d.date,{type:'date'})}${k.noVat?'':S('IVA','tax',k.taxes.map(t=>[t,TAX[t].l]),d.tax,{hint:d.tax==='10'||d.tax==='isp'?'Añade la observación fiscal de Configuración.':''})}${S('Estado','status',k.states.map(s=>[s,s]),d.status)}${kind==='facturas'?F('Retención % (opcional)','ret',d.ret||'',{num:1,ph:'0',hint:'Solo si el cliente retiene algo, por ejemplo un 5 % de garantía. Se resta del total.'}):''}${d.origin?`<div class="f"><span class="lab">Origen</span><span>Presupuesto n.º ${esc(d.origin)}</span></div>`:''}${d.fromNotes?.length?`<div class="f w"><span class="lab">Viene de las notas</span><span>${d.fromNotes.map(id=>db.notes.find(n=>n.id===id)).filter(Boolean).map(n=>'n.º '+esc(n.number)).join(', ')}</span></div>`:''}</div>${kind==='notas'&&d.invoicedIn?`<div class="warnbox" style="margin-top:12px">Esta nota ya está incluida en la factura n.º ${esc(d.invoicedIn.number)} de ${esc(d.invoicedIn.year)}.</div>`:''}</div>`+
   `<div class="card pad"><div class="top" style="margin:0 0 12px;align-items:center"><h2 style="margin:0">Conceptos</h2><button class="btn sm" data-act="addLine">${ic('plus')}Línea</button></div><div class="lnh"><span>Concepto / descripción</span><span class="r">Cant.</span><span class="r">Precio €</span><span class="r">Importe</span><span></span></div><div id="lines">${linesHtml(d)}</div>${ui.errs.items?`<p class="errt">${esc(ui.errs.items)}</p>`:''}<div class="tot" id="tot"></div></div>`+payCardInv(d)+condsCard(d);
@@ -843,6 +844,10 @@ function vDocEdit(kind){
 }
 function chapsHtml(d){
  return d.chapters.map((ch,ci)=>`<div class="chap"><div class="chap-hd"><span class="no">${pad2(ci+1)}</span><input class="in" data-f="chapters.${ci}.t" value="${esc(ch.t)}" placeholder="Nombre del capítulo (p. ej. Aire acondicionado)" aria-label="Capítulo ${ci+1}"><button class="btn ic ghost" data-mv="${ci}" data-dir="-1" title="Subir" aria-label="Subir capítulo" ${ci?'':'disabled'}>${ic('up')}</button><button class="btn ic ghost" data-mv="${ci}" data-dir="1" title="Bajar" aria-label="Bajar capítulo" ${ci<d.chapters.length-1?'':'disabled'}>${ic('down')}</button><button class="btn ic ghost del" data-rmchap="${ci}" title="Quitar capítulo" aria-label="Quitar capítulo">${ic('trash')}</button></div><div class="chap-bd">${ch.items.map((it,ii)=>{const p=`chapters.${ci}.items.${ii}`;return `<div class="part"><div class="part-row"><span class="no">${ci+1}.${ii+1}</span><input class="in" data-f="${p}.t" value="${esc(it.t)}" placeholder="Partida (p. ej. Sistema multisplit)" aria-label="Partida ${ci+1}.${ii+1}"><button class="btn ic ghost del" data-rmitem="${ci}.${ii}" title="Quitar partida" aria-label="Quitar partida">${ic('trash')}</button></div><textarea class="in part-desc" data-f="${p}.d" rows="2" placeholder="Descripción (opcional)" aria-label="Descripción">${esc(it.d)}</textarea><div class="part-nums"><label>Cant.<input class="in num ${Number.isFinite(num(it.q))?'':'bad'}" inputmode="decimal" data-f="${p}.q" value="${esc(it.q)}"></label><label>Precio €<input class="in num ${Number.isFinite(num(it.p))?'':'bad'}" inputmode="decimal" data-f="${p}.p" value="${esc(it.p)}" placeholder="0,00"></label><span class="amt" data-amt="${p}"></span><label class="sub" style="display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:13px;margin-left:auto" title="Desmárcala en las opciones que no cuentan en el precio (por ejemplo, otra marca de aire)"><input type="checkbox" data-italt="${ci}.${ii}" ${it.alt?'':'checked'}> Incluir en el precio</label></div></div>`}).join('')}<div><button class="btn sm" data-additem="${ci}">${ic('plus')}Partida</button></div></div></div>`).join('');
+}
+function noteLinesHtml(d){
+ const many=d.items.length>1;
+ return d.items.map((it,i)=>`<div class="nln" style="display:grid;grid-template-columns:minmax(0,1fr) 130px 44px;gap:8px;align-items:start;margin-bottom:10px"><label class="f" style="margin:0"><span class="lab">Concepto${many?' '+(i+1):''} *</span><textarea class="in" data-f="items.${i}.t" rows="${many?3:6}" placeholder="Escribe lo que quieras: trabajos, obras, cantidades…">${esc(it.t)}</textarea></label><label class="f" style="margin:0"><span class="lab">Importe €</span><input class="in num ${Number.isFinite(num(it.p))?'':'bad'}" inputmode="decimal" data-f="items.${i}.p" value="${esc(it.p)}" placeholder="0,00"></label><button class="btn ic ghost del" style="margin-top:24px" data-rmline="${i}" title="Quitar concepto" aria-label="Quitar concepto ${i+1}">${ic('trash')}</button></div>`).join('');
 }
 function linesHtml(d){
  return d.items.map((it,i)=>`<div class="ln" style="margin-bottom:8px"><div style="display:flex;flex-direction:column;gap:5px;min-width:0"><textarea class="in" data-f="items.${i}.t" rows="2" placeholder="Concepto" aria-label="Concepto ${i+1}">${esc(it.t)}</textarea><textarea class="in" data-f="items.${i}.d" rows="1" placeholder="Matices (opcional): solo mano de obra, 50 %…" aria-label="Matices del concepto ${i+1}" style="font-size:13px">${esc(it.d||'')}</textarea></div><input class="in num ${Number.isFinite(num(it.q))?'':'bad'}" inputmode="decimal" data-f="items.${i}.q" value="${esc(it.q)}" aria-label="Cantidad"><input class="in num ${Number.isFinite(num(it.p))?'':'bad'}" inputmode="decimal" data-f="items.${i}.p" value="${esc(it.p)}" placeholder="0,00" aria-label="Precio"><span class="amt" data-amt="items.${i}"></span><button class="btn ic ghost del" data-rmline="${i}" title="Quitar línea" aria-label="Quitar línea">${ic('trash')}</button></div>`).join('');
@@ -856,7 +861,7 @@ function refreshDoc(){
  document.querySelectorAll('input.num[data-f]').forEach(el=>{if(/\.(q|p)$/.test(el.dataset.f))el.classList.toggle('bad',!Number.isFinite(num(getPath(d,el.dataset.f))))});
  const t=totals(kind,d),tx=TAX[d.tax]||TAX['21'];
  const T=document.getElementById('tot');
- if(kind==='notas'){refreshPreview();return}
+ if(kind==='notas'&&d.items.length<2){const T0=document.getElementById('tot');if(T0)T0.innerHTML='';refreshPreview();return}
  if(T)T.innerHTML=(kind==='notas'&&(d.tax==='none'||d.tax==='0'))?`<div class="big"><span>Total</span><span>${eur(t.total)}</span></div>`:`<div><span>Base imponible</span><b>${eur(t.base)}</b></div><div><span>${esc(tx.l)}</span><b>${d.tax==='isp'?'No repercutido':d.tax==='none'?'No incluido':eur(t.vat)}</b></div>${t.ret?`<div><span>Retención (${esc(toIn(t.retPct))} %)</span><b>−${eur(t.ret)}</b></div>`:''}<div class="big"><span>Total</span><span>${eur(t.total)}</span></div>`;
  const ps=document.getElementById('paysum');if(ps){const hasP=d.pay.some(p=>String(p.pct).trim()),s=r2(d.pay.reduce((a,p)=>a+(num(p.pct)||0),0));ps.textContent=!hasP?'':s===100?'Suma 100 %':`Suma ${toIn(s)} %: debería ser 100 %`;ps.style.color=s===100?'':'var(--bad)'}
  refreshPreview();
@@ -890,7 +895,7 @@ async function saveDoc(){
  delete d.review;delete d.reviewWhy;
  if(d.vf){d.vf={...d.vf,numserie:d.number};if(d.vf.manual){d.vf.fecha=d.date;d.vf.importe=totals('facturas',d).total}}
  const added=ensureParty('clients',d);
- if(kind==='notas'){d.tax='none';d.items=d.items.slice(0,1).map(i=>({...i,q:1}))}
+ if(kind==='notas'){d.tax='none';const its=d.items.filter(i=>String(i.t).trim()||num(i.p));d.items=(its.length?its:d.items.slice(0,1)).map(i=>({...i,q:1}))}
  if(kind==='facturas'&&d.fromNotes?.length)for(const n of db.notes)if(d.fromNotes.includes(n.id)){n.invoicedIn={id:d.id,number:d.number,year:d.date.slice(0,4)};n.partyId=n.partyId||d.partyId}
  const ix=db[k.col].findIndex(x=>x.id===d.id);if(ix<0)db[k.col].push(d);else db[k.col][ix]=d;
  persist();ui.dirty=false;ui.errs={};ui.draft=toDraft(kind,d);
@@ -2396,14 +2401,14 @@ document.addEventListener('click',async e=>{
  if(ds.rmitem){const [ci,ii]=ds.rmitem.split('.').map(Number);const ch=d.chapters[ci];if(ch.items.length===1)ch.items=[{t:'',d:'',q:'1',p:''}];else ch.items.splice(ii,1);return rerenderPart('chaps',chapsHtml(d))}
  if(ds.rmchap!==undefined){const ci=+ds.rmchap,ch=d.chapters[ci];if(ch.items.some(i=>i.t||i.p)&&!(await ask('¿Quitar el capítulo?',`Se quitará «${ch.t||'sin nombre'}» con sus ${ch.items.length} partidas.`,'Quitar',true)))return;d.chapters.splice(ci,1);if(!d.chapters.length)d.chapters=[{t:'',items:[{t:'',d:'',q:'1',p:''}]}];return rerenderPart('chaps',chapsHtml(d))}
  if(ds.mv!==undefined){const i=+ds.mv,j=i+(+ds.dir);[d.chapters[i],d.chapters[j]]=[d.chapters[j],d.chapters[i]];return rerenderPart('chaps',chapsHtml(d))}
- if(ds.rmline!==undefined){if(d.items.length===1)d.items=[{t:'',q:'1',p:''}];else d.items.splice(+ds.rmline,1);return rerenderPart('lines',linesHtml(d))}
+ if(ds.rmline!==undefined){if(d.items.length===1)d.items=[{t:'',q:'1',p:''}];else d.items.splice(+ds.rmline,1);return rerenderPart('lines',ui.view==='notas'?noteLinesHtml(d):linesHtml(d))}
  if(ds.rmcond!==undefined){d.conds.splice(+ds.rmcond,1);ui.dirty=true;return render()}
  if(ds.rmpay!==undefined){d.payPreset='custom';d.pay.splice(+ds.rmpay,1);return rerenderPart('pays',paysHtml(d))}
  const a=ds.act;if(!a)return;
  if(a==='save'){if(ui.view==='contabilidad')return saveEntry();if(ui.view==='ganancias')return saveReal();return KINDS[ui.view]?saveDoc():PARTIES[ui.view]?saveParty():null}
  if(a==='cancel')return go(ui.view);
  if(a==='addChap'){d.chapters.push({t:'',items:[{t:'',d:'',q:'1',p:''}]});rerenderPart('chaps',chapsHtml(d));return document.querySelector(`[data-f="chapters.${d.chapters.length-1}.t"]`)?.focus()}
- if(a==='addLine'){d.items.push({t:'',d:'',q:'1',p:''});rerenderPart('lines',linesHtml(d));return document.querySelector(`[data-f="items.${d.items.length-1}.t"]`)?.focus()}
+ if(a==='addLine'){d.items.push({t:'',d:'',q:'1',p:''});rerenderPart('lines',ui.view==='notas'?noteLinesHtml(d):linesHtml(d));return document.querySelector(`[data-f="items.${d.items.length-1}.t"]`)?.focus()}
  if(a==='addPay'){d.payPreset='custom';d.pay.push({pct:'',t:''});return rerenderPart('pays',paysHtml(d))}
  if(a==='recalc'){d.vatManual=false;recalcVat();refreshEntry();return render()}
  if(a==='toInvoice')return toInvoice();
